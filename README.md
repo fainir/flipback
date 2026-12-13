@@ -137,6 +137,23 @@ the tests for `slugify()` and add the README example.
 
 For a one-session trial with your own turn, run `claude --plugin-dir .` from this checkout.
 
+### Check a turn that ended after a failed test
+
+On another day, replay the existing checks for a failed command, a completed result and a
+second Stop event in the same turn. Run this from the checkout. The checks use a local stub judge.
+
+```bash
+node --test --test-name-pattern='a short final message after a failure is judged|the judge saying "complete" lets it stop|one nudge per turn' test/flipback.test.mjs
+```
+
+Check that all three named cases pass. The failed command can trigger a follow-up, a completed
+verdict permits a stop, and the hook avoids repeating its nudge in the same turn.
+
+If you already use the plugin, try the same distinction on a later disposable task. Ask the
+agent to update a simple function and run its test. If you [report the result in an
+issue](https://github.com/fainir/flipback/issues/new), say whether it ran the test before
+stopping and whether the hook repeated its nudge. Leave out your transcript.
+
 ## What it catches
 
 | The turn ends looking like | It actually is |
