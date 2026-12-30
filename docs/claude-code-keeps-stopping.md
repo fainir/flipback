@@ -43,7 +43,7 @@ Skipping every check is meant for containers and virtual machines only. All mode
 
 ## You hit a usage limit
 
-Leave the session open. When you are signed in with a Claude subscription, Claude Code shows when the limit resets and goes on by itself afterwards (since version 2.1.234). `/usage` shows your limits. The Opus and Sonnet limits count for those models only, so `/model` with another model lets you go on. ([documentation](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset))
+Leave the session open. When you are signed in with a Claude subscription, Claude Code shows when the limit resets and goes on by itself afterwards (since version 2.1.234). When the reset is more than 24 hours away, as it can be with a weekly limit, it does not wait by itself: type `/rate-limit-options` and choose the line that starts with "Wait here". `/usage` shows your limits. The Opus and Sonnet limits count for those models only, so `/model` with another model lets you go on. ([documentation](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset))
 
 ## An error cut it off
 

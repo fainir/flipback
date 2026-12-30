@@ -2,7 +2,7 @@
 
 A Stop hook runs each time Claude finishes a turn. It can let the turn end, or send Claude back to work with a reason. This page has two examples to copy, the output Claude Code accepts, and what to do about `Stop hook error: JSON validation failed` and hooks that never let go.
 
-## Example 1: do not stop while the tests fail
+## Example 1: send Claude back when the tests fail
 
 Save this as `.claude/hooks/tests-pass.sh` in your project and make it executable with `chmod +x .claude/hooks/tests-pass.sh`:
 
@@ -15,7 +15,7 @@ input=$(cat)
 # true = a Stop hook already continued this turn. Let it end, or the hook can loop.
 [ "$(jq -r '.stop_hook_active' <<<"$input")" = "true" ] && exit 0
 
-# No changed files: Claude only answered a question, so there is nothing to test.
+# No uncommitted changes: most likely a question was answered. Remove this line if Claude commits for you.
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 [ -z "$(git status --porcelain)" ] && exit 0
 
@@ -52,7 +52,11 @@ Replace `npm test` with your own command. Try it without Claude first. Change a 
 echo '{"stop_hook_active": false}' | CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/tests-pass.sh
 ```
 
-It prints one JSON object with `"decision": "block"` while the tests fail, and nothing when they pass. Both files are in [examples/stop-hook](../examples/stop-hook/tests-pass.sh), and this repository's tests run the script.
+It prints one JSON object with `"decision": "block"` while the tests fail, and nothing when they pass.
+
+In a session it sends Claude back once per turn. When the tests still fail after that, the turn may end, so a test that cannot pass never traps you. For more rounds, remove the line with `stop_hook_active` and read [what limits them](#the-hook-never-lets-claude-stop) first.
+
+Both files are in [examples/stop-hook](../examples/stop-hook/tests-pass.sh), and this repository's tests run the script.
 
 ## Example 2: let a model judge whether the work is done
 
@@ -87,7 +91,7 @@ For one session and one goal, [`/goal`](https://code.claude.com/docs/en/goal) do
 | Add a note, and Claude goes on | `0` | `{"hookSpecificOutput": {"hookEventName": "Stop", "additionalContext": "..."}}` on stdout |
 | End the turn, whatever other hooks say | `0` | `{"continue": false, "stopReason": "..."}` on stdout |
 
-There is no `"approve"` or `"allow"` for a Stop hook. To let Claude stop, leave `decision` out. Any exit code other than `0` and `2` is an error that does not hold Claude back.
+There is no `"approve"` or `"allow"` for a Stop hook. To let Claude stop, leave `decision` out. Any other exit code is an error that does not hold Claude back, unless the hook printed valid JSON: then the JSON decides, whatever the exit code.
 
 ## Stop hook error: JSON validation failed
 
@@ -104,7 +108,7 @@ If the message is about **parsing** instead, the output is not valid JSON at all
 
 - **Something else was printed first.** With one extra line before the JSON, such as a greeting from your shell profile, Claude Code reads the whole output as plain text and shows no error. Run the `echo` test above: the first character has to be `{`.
 - **Exit code 2 with "No such file" in the message.** When nothing is on stdout and stderr contains `No such file` or `can't open`, Claude Code takes it for a missing script and does not block. A failing test log can contain exactly these words. The JSON form in example 1 does not have this problem.
-- **Exit code 1.** It counts as an error in the hook, not as "go back".
+- **Exit code 1, and no JSON.** It counts as an error in the hook, not as "go back".
 - **The turn did not end by itself.** The Stop hook does not run when you press Esc, or when an API error ends the turn (that is the `StopFailure` event).
 
 `claude --debug` writes what each hook did to `~/.claude/debug/`.
