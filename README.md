@@ -18,6 +18,7 @@
   <a href="#install">Install</a> ·
   <a href="#flipback-and-goal">vs /goal</a> ·
   <a href="#measured-on-real-sessions">Measured</a> ·
+  <a href="docs/claude-code-stop-hook.md">Stop hook guide</a> ·
   <a href="#how-it-decides">How it decides</a> ·
   <a href="#faq">FAQ</a>
 </p>
@@ -29,7 +30,7 @@ turn ends before the work you asked for is done, it sends the agent back to fini
 request from the conversation, stays silent on almost every turn, and costs nothing on the turns
 that look fine.
 
-## The problem
+## Why Claude Code keeps stopping before the work is done
 
 Ask for three things. Get one, and a message that sounds like all three:
 
@@ -55,6 +56,10 @@ gets this back and keeps going:
   │ tests for slugify(), then add the README example.              │
   └────────────────────────────────────────────────────────────────┘
 ```
+
+Ending the turn early is one of five reasons. The others are a permission question, a usage limit,
+an API error and a Stop hook that hit its limit. [Why Claude Code keeps stopping](docs/claude-code-keeps-stopping.md)
+shows how to tell them apart and what helps against each.
 
 ## flipback and `/goal`
 
@@ -296,6 +301,13 @@ Most turns should not reach the judge, so silence is normal. If it never fires a
   starts with a fresh one.
 - Run `claude --debug` to see each hook run in `~/.claude/debug/<session-id>.txt`.
 
+**I want to write my own Stop hook.**
+[Claude Code Stop hook: a working example](docs/claude-code-stop-hook.md) has a script and a prompt
+hook to copy, what a hook may answer, and the limit of eight.
+
+**I see `Stop hook error: JSON validation failed`.**
+That is not flipback: it never prints JSON. [What the message means and how to fix it](docs/claude-code-stop-hook.md#stop-hook-error-json-validation-failed).
+
 **Does it judge subagents?**
 No. It runs on `Stop`, the main agent's turn ending, not on `SubagentStop`.
 
@@ -340,6 +352,7 @@ hooks/hooks.json          registers the Stop hook
 hooks/flipback.mjs        reads the turn, judges it, nudges or stays quiet
 skills/flipback/SKILL.md  teaches the agent to catch its own early stops
 test/                     node:test suites, fixture transcripts, the stub judge
+docs/, examples/          the guides, and the Stop hook they show
 ```
 
 ## License
