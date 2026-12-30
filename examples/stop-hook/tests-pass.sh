@@ -6,7 +6,7 @@ input=$(cat)
 # true = a Stop hook already continued this turn. Let it end, or the hook can loop.
 [ "$(jq -r '.stop_hook_active' <<<"$input")" = "true" ] && exit 0
 
-# No changed files: Claude only answered a question, so there is nothing to test.
+# No uncommitted changes: most likely a question was answered. Remove this line if Claude commits for you.
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 [ -z "$(git status --porcelain)" ] && exit 0
 
